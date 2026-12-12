@@ -129,7 +129,7 @@ search.addEventListener('input', render);
 sexFilter.addEventListener('change', render);
 slotFilter.addEventListener('change', render);
 
-fetch('./images/manifest.json')
+fetch('./images/manifest.json', { cache: 'no-cache' })
     .then(response => {
         if (!response.ok) throw new Error('manifest.json introuvable');
         return response.json();

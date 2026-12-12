@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="title">
+  <title id="title">Aperçu indisponible</title>
+  <rect width="320" height="320" rx="18" fill="#1a2230"/>
+  <path d="M92 88h136v124H92z" fill="none" stroke="#718096" stroke-width="8"/>
+  <path d="m105 192 38-42 26 27 19-20 27 35" fill="none" stroke="#718096" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="130" cy="120" r="11" fill="#718096"/>
+  <text x="160" y="252" fill="#eef3fb" font-family="sans-serif" font-size="18" text-anchor="middle">Aperçu indisponible</text>
+</svg>
