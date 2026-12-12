@@ -35,6 +35,9 @@
     <section class="panel">
         <div class="controls">
             <input id="search" type="search" placeholder="Rechercher un numéro…" aria-label="Rechercher">
+            <select id="pack" aria-label="Filtrer par pack">
+                <option value="">Tous les packs</option>
+            </select>
             <select id="sex" aria-label="Filtrer par modèle">
                 <option value="">Homme et femme</option>
                 <option value="male">Homme</option>
@@ -63,10 +66,11 @@ const slotNames = {
     '10': 'Autocollants', '11': 'Vestes', prop_0: 'Chapeaux', prop_1: 'Lunettes',
     prop_2: 'Boucles d’oreilles', prop_6: 'Montres', prop_7: 'Bracelets'
 };
-const pathPattern = /^images\/(male|female)\/(1|2|3|4|5|6|7|8|9|10|11|prop_(0|1|2|6|7))\/(0|[1-9][0-9]*)\.png$/;
+const pathPattern = /^images\/(?:packs\/([a-z0-9][a-z0-9-]*)\/)?(male|female)\/(1|2|3|4|5|6|7|8|9|10|11|prop_(0|1|2|6|7))\/(0|[1-9][0-9]*)\.png$/;
 const gallery = document.getElementById('gallery');
 const count = document.getElementById('count');
 const search = document.getElementById('search');
+const packFilter = document.getElementById('pack');
 const sexFilter = document.getElementById('sex');
 const slotFilter = document.getElementById('slot');
 const previousPage = document.getElementById('previousPage');
@@ -85,12 +89,14 @@ for (const [slot, name] of Object.entries(slotNames)) {
 
 function render() {
     const query = search.value.trim().toLowerCase();
+    const pack = packFilter.value;
     const sex = sexFilter.value;
     const slot = slotFilter.value;
     const visible = images.filter(item =>
+        (!pack || (item.pack || 'base') === pack) &&
         (!sex || item.sex === sex) &&
         (!slot || item.slot === slot) &&
-        (!query || `${item.number} ${slotNames[item.slot]}`.toLowerCase().includes(query))
+        (!query || `${item.number} ${slotNames[item.slot]} ${item.pack || ''}`.toLowerCase().includes(query))
     );
 
     count.textContent = `${visible.length} image${visible.length === 1 ? '' : 's'}`;
@@ -121,13 +127,14 @@ function render() {
         const image = document.createElement('img');
         image.src = item.path;
         image.loading = 'lazy';
-        image.alt = `${item.sex === 'male' ? 'Homme' : 'Femme'} · ${slotNames[item.slot]} ${item.number}`;
+        const packName = item.pack ? item.pack.replace(/-/g, ' ') : 'Pack existant';
+        image.alt = `${packName} · ${item.sex === 'male' ? 'Homme' : 'Femme'} · ${slotNames[item.slot]} ${item.number}`;
         link.append(image);
 
         const info = document.createElement('div');
         info.className = 'card-info';
         const title = document.createElement('strong');
-        title.textContent = `${item.sex === 'male' ? 'Homme' : 'Femme'} · ${slotNames[item.slot]} ${item.number}`;
+        title.textContent = `${packName} · ${item.sex === 'male' ? 'Homme' : 'Femme'} · ${slotNames[item.slot]} ${item.number}`;
         const url = document.createElement('small');
         url.textContent = new URL(item.path, document.baseURI).href;
         const copy = document.createElement('button');
@@ -151,6 +158,7 @@ function resetAndRender() {
 }
 
 search.addEventListener('input', resetAndRender);
+packFilter.addEventListener('change', resetAndRender);
 sexFilter.addEventListener('change', resetAndRender);
 slotFilter.addEventListener('change', resetAndRender);
 previousPage.addEventListener('click', () => {
@@ -174,11 +182,26 @@ fetch('./images/manifest.json', { cache: 'no-cache' })
         images = data.filter(item =>
             item && typeof item.path === 'string' &&
             typeof item.sex === 'string' && typeof item.slot === 'string' &&
-            typeof item.number === 'string' && pathPattern.test(item.path) &&
-            item.sex === item.path.split('/')[1] &&
-            item.slot === item.path.split('/')[2] &&
-            item.number === item.path.split('/')[3].replace(/\.png$/, '')
+            typeof item.number === 'string' &&
+            (() => {
+                const match = pathPattern.exec(item.path);
+                return match &&
+                    item.pack === (match[1] || undefined) &&
+                    item.sex === match[2] &&
+                    item.slot === match[3] &&
+                    item.number === match[5];
+            })()
         );
+        const packs = new Map([['base', 'Pack existant']]);
+        for (const item of images) {
+            if (item.pack) packs.set(item.pack, item.pack.replace(/-/g, ' '));
+        }
+        for (const [id, name] of packs) {
+            const option = document.createElement('option');
+            option.value = id;
+            option.textContent = name;
+            packFilter.append(option);
+        }
         render();
     })
     .catch(() => {

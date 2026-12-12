@@ -1,6 +1,8 @@
 param(
     [Parameter(Mandatory = $true)]
-    [string]$RendererOutput
+    [string]$RendererOutput,
+    [ValidatePattern('^[a-z0-9][a-z0-9-]*$')]
+    [string]$PackId
 )
 
 $ErrorActionPreference = 'Stop'
@@ -10,7 +12,17 @@ $validSlots = @('1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', 'prop_0
 $slotPattern = ($validSlots | ForEach-Object { [regex]::Escape($_) }) -join '|'
 $imagePattern = '^(male|female)/(' + $slotPattern + ')/(0|[1-9][0-9]*)\.png$'
 $items = New-Object 'System.Collections.Generic.List[object]'
+$existingItems = @()
 $copied = 0
+
+$manifestPath = Join-Path $siteRoot 'images\manifest.json'
+if (Test-Path -LiteralPath $manifestPath -PathType Leaf) {
+    $parsedManifest = ConvertFrom-Json -InputObject (Get-Content -LiteralPath $manifestPath -Raw)
+    if ($parsedManifest -isnot [System.Array]) {
+        throw "Le catalogue '$manifestPath' doit contenir un tableau JSON d'images."
+    }
+    $existingItems = @($parsedManifest)
+}
 
 foreach ($sex in @('male', 'female')) {
     $sexRoot = Join-Path $sourceRoot $sex
@@ -26,7 +38,12 @@ foreach ($sex in @('male', 'female')) {
             continue
         }
 
-        $destination = Join-Path $siteRoot ('images\' + ($relativePath -replace '/', '\'))
+        $publicPath = if ($PackId) {
+            'images/packs/' + $PackId + '/' + $relativePath
+        } else {
+            'images/' + $relativePath
+        }
+        $destination = Join-Path $siteRoot ($publicPath -replace '/', '\')
         $destinationDirectory = Split-Path -Parent $destination
         if (-not (Test-Path -LiteralPath $destinationDirectory)) {
             New-Item -ItemType Directory -Path $destinationDirectory -Force | Out-Null
@@ -37,12 +54,16 @@ foreach ($sex in @('male', 'female')) {
         }
 
         $parts = $relativePath -split '/'
-        [void]$items.Add([ordered]@{
-            path = 'images/' + $relativePath
+        $item = [ordered]@{
+            path = $publicPath
             sex = $parts[0]
             slot = $parts[1]
             number = [System.IO.Path]::GetFileNameWithoutExtension($parts[2])
-        })
+        }
+        if ($PackId) {
+            $item.pack = $PackId
+        }
+        [void]$items.Add($item)
         $copied++
     }
 }
@@ -51,10 +72,15 @@ if ($copied -eq 0) {
     throw "Aucun PNG compatible trouvé dans '$sourceRoot'. Vérifie que le renderer a produit male/<emplacement>/<numéro>.png."
 }
 
-$manifestPath = Join-Path $siteRoot 'images\manifest.json'
-$manifestJson = ConvertTo-Json -InputObject @($items.ToArray()) -Depth 4
+$preservedItems = if ($PackId) {
+    @($existingItems | Where-Object { -not ($_.path -like ('images/packs/' + $PackId + '/*')) })
+} else {
+    @($existingItems | Where-Object { $_.path -like 'images/packs/*' })
+}
+$allItems = @($preservedItems) + @($items.ToArray())
+$manifestJson = ConvertTo-Json -InputObject $allItems -Depth 4
 $utf8WithoutBom = New-Object System.Text.UTF8Encoding -ArgumentList $false
 [System.IO.File]::WriteAllText($manifestPath, $manifestJson, $utf8WithoutBom)
 
-Write-Host "$copied PNG préparé(s) et images/manifest.json mis à jour."
-Write-Host "Publie les dossiers images/male et images/female ainsi que le manifeste dans ton dépôt GitHub."
+Write-Host "$copied PNG préparé(s) dans '$publicPath' et images/manifest.json mis à jour."
+Write-Host "Le catalogue contient $($allItems.Count) entrée(s). Publie les images et le manifeste dans ton dépôt GitHub."

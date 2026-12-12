@@ -23,7 +23,15 @@ Ouvre PowerShell dans le dossier du site et exécute :
 
 Le dossier indiqué doit contenir `male` et/ou `female`. Le script copie les PNG sous `images/` et crée `images/manifest.json` pour la galerie. Il ne supprime pas les anciens fichiers du site.
 
-Publie ensuite les dossiers `images/male` et `images/female`, le fichier `images/manifest.json`, puis `index.html` si c’est la première publication. Pour beaucoup de fichiers, GitHub Desktop est plus pratique que l’envoi fichier par fichier depuis le navigateur.
+Pour ajouter un autre pack sans remplacer les images déjà publiées, donne-lui un identifiant unique. Ses images seront rangées séparément et ajoutées au catalogue, avec un filtre par pack sur le site :
+
+```powershell
+.\prepare-github-pages.ps1 -RendererOutput "C:\chemin\vers\le\dossier\de\sortie" -PackId "rm-drip-v4"
+```
+
+Le dossier de sortie doit contenir les images rendues à partir des ressources actives et du `refs.json` correspondant. L'identifiant doit être en minuscules et utiliser uniquement des lettres, chiffres et tirets. Réutiliser le même identifiant met à jour ce pack seulement; les autres entrées du catalogue sont conservées.
+
+Publie ensuite les dossiers `images/male` et `images/female`, ainsi que `images/packs` si tu as ajouté des packs nommés, le fichier `images/manifest.json`, puis `index.html` si c’est la première publication. Pour beaucoup de fichiers, GitHub Desktop est plus pratique que l’envoi fichier par fichier depuis le navigateur.
 
 ## 3. Utiliser une image dans le magasin
 
@@ -53,3 +61,11 @@ end
 ```
 
 Remplace `TON-PSEUDO` et `miniatures-fivem` par les valeurs de ton dépôt. Les PNG hébergés sont uniquement des aperçus : les fichiers de vêtements restent dans les ressources de ton serveur FiveM.
+
+Pour une image d'un pack nommé, ajoute son identifiant au chemin, par exemple :
+
+```text
+https://TON-PSEUDO.github.io/miniatures-fivem/images/packs/rm-drip-v4/male/11/42.png
+```
+
+Le `config.lua` du magasin utilise le nom de collection FiveM pour choisir le bon dossier d'images. Pour RM Drip, la collection `mp_m_doogie` est dirigée vers `images/packs/rm-drip-v4`; les autres collections continuent d'utiliser `images/male` ou `images/female`. Les natives `GetPedCollectionNameFromDrawable` et `GetPedCollectionNameFromProp` doivent être disponibles sur le client FiveM.
