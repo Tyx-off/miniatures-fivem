@@ -68,4 +68,4 @@ Pour une image d'un pack nommé, ajoute son identifiant au chemin, par exemple :
 https://TON-PSEUDO.github.io/miniatures-fivem/images/packs/rm-drip-v4/male/11/42.png
 ```
 
-Le `config.lua` du magasin utilise le nom de collection FiveM pour choisir le bon dossier d'images. Pour RM Drip, la collection `mp_m_doogie` est dirigée vers `images/packs/rm-drip-v4`; les autres collections continuent d'utiliser `images/male` ou `images/female`. Les natives `GetPedCollectionNameFromDrawable` et `GetPedCollectionNameFromProp` doivent être disponibles sur le client FiveM.
+Le config du magasin donne priorité aux numéros présents dans le dernier rendu importé (`images/packs/rm-drip-v4`), préparé avec le `refs.json` actuel. Si aucun aperçu récent n'existe pour un numéro, il conserve l'image déjà publiée dans `images/male` ou `images/female`.
