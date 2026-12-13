@@ -68,4 +68,4 @@ Pour une image d'un pack nommé, ajoute son identifiant au chemin, par exemple :
 https://TON-PSEUDO.github.io/miniatures-fivem/images/packs/rm-drip-v4/male/11/42.png
 ```
 
-Pour le serveur actuel, les 932 images du dernier rendu ont été copiées vers leurs chemins habituels dans `images/male`, en remplaçant uniquement les numéros concernés. Le `config.lua` peut donc continuer à construire les URL standard ci-dessus; les autres images restent inchangées.
+Pour le serveur actuel, le catalogue principal combine le rendu complet de S4 Clothes Renderer et les 932 miniatures RM Drip. Elles utilisent les chemins habituels `/images/<sexe>/<emplacement>/<numéro>.png`; en cas de numéro partagé, la miniature RM Drip est prioritaire. Le manifeste liste 8 392 chemins uniques. Garde les plages `publishedImageRanges` de `config.lua` synchronisées avec les images présentes dans ce manifeste.
