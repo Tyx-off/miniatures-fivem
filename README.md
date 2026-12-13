@@ -68,4 +68,4 @@ Pour une image d'un pack nommé, ajoute son identifiant au chemin, par exemple :
 https://TON-PSEUDO.github.io/miniatures-fivem/images/packs/rm-drip-v4/male/11/42.png
 ```
 
-Le config du magasin donne priorité aux numéros présents dans le dernier rendu importé (`images/packs/rm-drip-v4`), préparé avec le `refs.json` actuel. Si aucun aperçu récent n'existe pour un numéro, il conserve l'image déjà publiée dans `images/male` ou `images/female`.
+Pour le serveur actuel, les 932 images du dernier rendu ont été copiées vers leurs chemins habituels dans `images/male`, en remplaçant uniquement les numéros concernés. Le `config.lua` peut donc continuer à construire les URL standard ci-dessus; les autres images restent inchangées.
